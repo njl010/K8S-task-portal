@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>K8s Task Portal</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; background: #111; color: #eee; }
+        input, button { padding: 10px; margin: 5px 0; }
+        .card { background: #1e1e1e; padding: 15px; border-radius: 6px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h2>Kubernetes 3-Tier Task Portal</h2>
+    <input type="text" id="taskInput" placeholder="Enter a new task..." />
+    <button onclick="addTask()">Add Task</button>
+    <button onclick="loadTasks()">Refresh</button>
+    <div class="card" id="output">Loading tasks...</div>
+
+    <script>
+        async function loadTasks() {
+            const res = await fetch('/api/tasks');
+            const data = await res.json();
+            document.getElementById('output').innerHTML = 
+                `<strong>Total Created:</strong> ${data.total_created}<br><ul>` +
+                data.tasks.map(t => `<li>${t}</li>`).join('') + `</ul>`;
+        }
+        async function addTask() {
+            const task = document.getElementById('taskInput').value;
+            if (!task) return;
+            await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ task })
+            });
+            document.getElementById('taskInput').value = '';
+            loadTasks();
+        }
+        loadTasks();
+    </script>
+</body>
+</html>
